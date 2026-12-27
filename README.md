@@ -18,7 +18,7 @@ Settings are in Settings > Mods.
 
 - A search has no limit of tries. If you change your chests during a search to one the dungeon never drops, stop it yourself.
 - Boss dungeons have a fixed reward, so they have no Find Chests button.
-- Legendary chests cannot be searched. Royal and Small are the royal and small item boxes.
+- Legendary chests cannot be searched.
 - The search enters and leaves runs on the game servers automatically. Use it at your own risk.
 
 **Based on another mod**
