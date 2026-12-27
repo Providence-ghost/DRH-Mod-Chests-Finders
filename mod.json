@@ -1,10 +1,11 @@
 {
   "id": "chests_finders",
-  "name": "chests finders",
-  "description": "What the mod does, in one line.",
-  "version": "0.1.0",
-  "author": "Providence-ghost",
+  "name": "Chests Finders",
+  "description": "Re-enters a dungeon until it holds the chests you want.",
+  "version": "1.0.0",
+  "author": "Providence-Ghost",
   "api": "1.8",
+  "drh": "21",
   "entry": "Main",
-  "uses": []
+  "uses": ["extends"]
 }
