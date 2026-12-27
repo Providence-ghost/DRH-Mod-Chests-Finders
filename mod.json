@@ -1,0 +1,10 @@
+{
+  "id": "chests_finders",
+  "name": "chests finders",
+  "description": "What the mod does, in one line.",
+  "version": "0.1.0",
+  "author": "Providence-ghost",
+  "api": "1.8",
+  "entry": "Main",
+  "uses": []
+}
