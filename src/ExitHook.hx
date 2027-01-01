@@ -24,7 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package mods.chests_finders;
+package mods.chest_finder;
 
 import brain.event.EventComponent;
 

@@ -24,7 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package mods.chests_finders;
+package mods.chest_finder;
 
 /** Preserve authoritative player currency in the account cache used by new HUDs. */
 class GoldCache {

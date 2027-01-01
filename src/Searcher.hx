@@ -1,4 +1,4 @@
-package mods.chests_finders;
+package mods.chest_finder;
 
 import brain.gameObject.GameObject;
 import distributedObjects.DistributedDungeonFloor;
@@ -29,6 +29,12 @@ class Searcher {
 
 	static inline final ENTER_TIMEOUT = 120.0;
 
+	/** The tries of one search: then it stops, until the player starts another. */
+	static inline final MAX_TRIES = 30;
+
+	/** The least seconds between entering two runs, so as never to be faster than a restart by hand. */
+	static inline final ENTRY_GAP = 5.0;
+
 	var context:Context;
 
 	var options:Options;
@@ -40,6 +46,12 @@ class Searcher {
 	var node:Null<GMMapNode>;
 
 	var tries:Int = 0;
+
+	/** When the search last entered a run. Kept when a search stops, so the next one waits too. */
+	var enteredAt:Float = -100.0;
+
+	/** A run that does not match waits to be left, until ENTRY_GAP has passed. */
+	var waiting:Bool = false;
 
 	/** Chest ids seen in this run, and the objects they came from. */
 	var found:Array<Int> = [];
@@ -82,6 +94,15 @@ class Searcher {
 		return phase == ENTERING || phase == RESTARTING;
 	}
 
+	/** Whether a run was entered too recently to start a search, telling the player if so. */
+	public function tooSoon():Bool {
+		var left = enteredAt + ENTRY_GAP - haxe.Timer.stamp();
+		if (left <= 0)
+			return false;
+		banner.show("Wait " + Math.ceil(left) + "s, then press Find Chests again.", false, 3);
+		return true;
+	}
+
 	/** Starts a search on a dungeon the player can enter. */
 	public function start(target:GMMapNode):Void {
 		var problem = impossible(target);
@@ -98,6 +119,7 @@ class Searcher {
 		// A countdown of Auto restart is something to stop too.
 		var wasActive = busy || replayAt > 0;
 		phase = IDLE;
+		waiting = false;
 		expectLoading = false;
 		summary = null;
 		replayAt = 0;
@@ -168,6 +190,7 @@ class Searcher {
 			if (phase != ENTERING)
 				return;
 			expectLoading = true;
+			enteredAt = haxe.Timer.stamp();
 			// Always private: a public run could be one with other players, joined again each time.
 			facade.mainStateMachine.enterLoadingScreenState(target.Id, target.NodeType, 0, 0, true, true);
 		});
@@ -176,6 +199,8 @@ class Searcher {
 	/** Forgets the last run, before the next one loads. */
 	function newAttempt():Void {
 		tries++;
+		waiting = false;
+		enteredAt = haxe.Timer.stamp();
 		found = [];
 		seen = new Map();
 		places = [];
@@ -236,7 +261,7 @@ class Searcher {
 
 	/** A run left for another state while a restart waits for the server: the restart is off. */
 	public function stateExited(state:Dynamic):Void {
-		if (restart.pending && state.name == "RunState")
+		if ((restart.pending || waiting) && state.name == "RunState")
 			stop("Restart interrupted: search stopped.");
 	}
 
@@ -274,6 +299,9 @@ class Searcher {
 					judge();
 				else if (now - since > ENTER_TIMEOUT)
 					stop("The dungeon did not load: search stopped.");
+			case RESTARTING:
+				if (waiting && now - enteredAt >= ENTRY_GAP)
+					leave(facade);
 			case FOUND:
 				replay(facade, now);
 			default:
@@ -293,7 +321,7 @@ class Searcher {
 			return;
 		}
 		if (replayAt == 0)
-			replayAt = now + options.restartDelay();
+			replayAt = Math.max(now + options.restartDelay(), enteredAt + ENTRY_GAP);
 		if (now < replayAt) {
 			banner.show("Searching again in " + Math.ceil(replayAt - now) + "s", true);
 			return;
@@ -304,6 +332,15 @@ class Searcher {
 		tries = 0;
 		setPhase(RESTARTING);
 		restart.request(node, finished);
+	}
+
+	/** Leaves the run that did not match, for the next try. */
+	function leave(facade:DBFacade):Void {
+		waiting = false;
+		if (facade.mainStateMachine.currentStateName != "RunState")
+			stop("Restart interrupted: search stopped.");
+		else
+			restart.request(node, null);
 	}
 
 	/** The chests that count: not the co-op rooms' when the option skips them. */
@@ -333,8 +370,14 @@ class Searcher {
 			banner.show("Found on try " + tries + ": " + Chests.names(found) + ". Have fun!", false, 6, true);
 			return;
 		}
+		if (tries >= MAX_TRIES) {
+			stop();
+			banner.show("No match in " + MAX_TRIES + " tries: search stopped. To search again, leave the dungeon and press Find Chests.", false, 8);
+			return;
+		}
 		setPhase(RESTARTING);
+		// The next tick leaves the run, or a later one if it was entered just now.
+		waiting = true;
 		banner.show("Try " + tries + ": " + Chests.names(found) + ". Restarting...", true);
-		restart.request(node, null);
 	}
 }

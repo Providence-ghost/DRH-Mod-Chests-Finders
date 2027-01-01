@@ -1,4 +1,4 @@
-package mods.chests_finders;
+package mods.chest_finder;
 
 /**
  * The rooms of the game's tile files whose reward opens only while two or more pressure plates are held

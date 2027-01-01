@@ -1,4 +1,4 @@
-package mods.chests_finders;
+package mods.chest_finder;
 
 import mods.api.Context;
 import mods.api.settings.Choice;

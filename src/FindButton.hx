@@ -1,4 +1,4 @@
-package mods.chests_finders;
+package mods.chest_finder;
 
 import brain.uI.UIButton;
 import brain.utils.TextUtil;
@@ -156,6 +156,8 @@ class FindButton {
 			return;
 		}
 		if (node.LevelRequirement > avatar.ogLevel || node.TrophyRequirement > account.trophies)
+			return;
+		if (searcher.tooSoon())
 			return;
 		var floors = searcher.floorsOf(node);
 		if (floors > 1 && options.wanted().length > 1) {

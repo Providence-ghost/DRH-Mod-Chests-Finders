@@ -1,4 +1,4 @@
-package mods.chests_finders;
+package mods.chest_finder;
 
 /** The chests that can be searched for, and whether a set of found chests satisfies a wish. */
 class Chests {

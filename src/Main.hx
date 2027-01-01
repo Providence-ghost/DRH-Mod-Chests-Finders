@@ -1,4 +1,4 @@
-package mods.chests_finders;
+package mods.chest_finder;
 
 import distributedObjects.PlayerGameObjectOwner;
 import mods.api.Context;
@@ -8,7 +8,7 @@ import openfl.events.TimerEvent;
 import town.MapTownSubState;
 
 /**
- * Chests Finders. It reaches the game's classes (`extends`) for the battle popup, the chests a floor
+ * Chest Finder. It reaches the game's classes (`extends`) for the battle popup, the chests a floor
  * holds, and entering and leaving a dungeon.
  */
 class Main extends Mod {
@@ -58,7 +58,7 @@ class Main extends Mod {
 		context.onTownEnter(function() searcher.townEntered());
 		// Up to DRH 21, leaving town from the map is not told by the map's own state.
 		context.onTownExit(function() button.mapExited());
-		context.keys.action("stop", "Stop search", "Stops the chest search.", 117).onPress(function() searcher.stop("Search stopped."));
+		context.keys.action("stop", "Stop search", "Stops the chest search.", 113).onPress(function() searcher.stop("Search stopped."));
 	}
 
 	function syncGold(owner:PlayerGameObjectOwner):Void {

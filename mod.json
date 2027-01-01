@@ -1,8 +1,8 @@
 {
-  "id": "chests_finders",
-  "name": "Chests Finders",
+  "id": "chest_finder",
+  "name": "Chest Finder",
   "description": "Re-enters a dungeon until it holds the chests you want.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Providence-Ghost",
   "api": "1.8",
   "drh": "21",

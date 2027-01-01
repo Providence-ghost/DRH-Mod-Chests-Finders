@@ -24,7 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package mods.chests_finders;
+package mods.chest_finder;
 
 /** Only leave a summary after its normal reward and inventory work has settled. */
 class SummaryRules {
